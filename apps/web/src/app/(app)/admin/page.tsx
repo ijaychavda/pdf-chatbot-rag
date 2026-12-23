@@ -1,0 +1,198 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { ShieldAlert } from "lucide-react";
+import { useAuth, useToast } from "@/components/providers";
+import { apiFetch } from "@/lib/api";
+import type { AdminOverview } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+function DualLineTrendChart({ data }: { data: { day: string; queries: number; quizzes: number }[] }) {
+  const w = 520;
+  const h = 190;
+  const padL = 36;
+  const padR = 14;
+  const padT = 16;
+  const padB = 28;
+  const maxVal = Math.max(10, ...data.flatMap((d) => [d.queries, d.quizzes]));
+  const stepX = (w - padL - padR) / Math.max(1, data.length - 1);
+  const y = (v: number) => h - padB - ((v / maxVal) * (h - padT - padB));
+  const x = (i: number) => padL + i * stepX;
+
+  const qPts = data.map((d, i) => `${x(i)},${y(d.queries)}`).join(" ");
+  const zPts = data.map((d, i) => `${x(i)},${y(d.quizzes)}`).join(" ");
+
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto overflow-visible">
+      {[0, 0.25, 0.5, 0.75, 1].map((t) => {
+        const yy = y(maxVal * t);
+        return (
+          <g key={t}>
+            <line x1={padL} y1={yy} x2={w - padR} y2={yy} stroke="var(--separator)" strokeWidth="1" />
+            <text x={padL - 8} y={yy + 4} textAnchor="end" fontSize="10" fill="var(--text-tertiary)">
+              {Math.round(maxVal * t)}
+            </text>
+          </g>
+        );
+      })}
+      <polyline fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={qPts} />
+      <polyline fill="none" stroke="#8E75FF" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={zPts} />
+      {data.map((d, i) => (
+        <g key={d.day}>
+          <circle cx={x(i)} cy={y(d.queries)} r="3.5" fill="var(--accent)" />
+          <circle cx={x(i)} cy={y(d.quizzes)} r="3.5" fill="#8E75FF" />
+          <text x={x(i)} y={h - 6} textAnchor="middle" fontSize="10.5" fill="var(--text-tertiary)">
+            {d.day}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export default function AdminOverviewPage() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [data, setData] = useState<AdminOverview | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (user?.role !== "admin") {
+      setLoading(false);
+      return;
+    }
+    apiFetch<AdminOverview>("/api/v1/admin/overview")
+      .then(setData)
+      .catch((err) => toast((err as Error).message, "error"))
+      .finally(() => setLoading(false));
+  }, [user, toast]);
+
+  if (!loading && user?.role !== "admin") {
+    return (
+      <div className="mx-auto max-w-md px-4 py-20 text-center space-y-3">
+        <ShieldAlert className="mx-auto h-10 w-10 text-[var(--warning)]" />
+        <h1 className="text-[22px] font-bold">Admin access required</h1>
+        <p className="text-[13.5px] text-[var(--text-secondary)]">Sign in with the demo admin account (`demo@pdfchat.local`) to open the Admin Console.</p>
+        <Link href="/dashboard" className="ios-btn-primary inline-block rounded-full px-5 py-2 text-[13.5px]">Back to Home</Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-7 lg:px-8 space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-[32px] sm:text-[36px] font-bold tracking-[-0.03em] leading-tight">
+            Admin Console
+          </h1>
+          <p className="mt-0.5 text-[14px] text-[var(--text-secondary)]">
+            Updated just now, all systems normal.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link href="/admin/users" className="ios-btn-secondary rounded-full px-4 py-2 text-[13px] font-semibold">
+            Users &amp; Quotas
+          </Link>
+          <Link href="/admin/system" className="ios-btn-primary rounded-full px-4 py-2 text-[13px]">
+            RAG Engine &amp; Logs
+          </Link>
+        </div>
+      </div>
+
+      {loading || !data ? (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => <div key={i} className="ios-card h-28 animate-pulse" />)}
+        </div>
+      ) : (
+        <>
+          {/* 4 KPI Cards (exact Canva Deck 2 Slide 1) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="ios-card p-5">
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">Total Users</p>
+              <p className="mt-2 text-[32px] font-bold tracking-tight tabular-nums leading-none">{data.kpis.total_users}</p>
+              <p className="mt-2.5 text-[12px] font-semibold text-[var(--success)]">Multi-tenant isolated</p>
+            </div>
+            <div className="ios-card p-5">
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">Indexed PDFs</p>
+              <p className="mt-2 text-[32px] font-bold tracking-tight tabular-nums leading-none">{data.kpis.total_docs}</p>
+              <p className="mt-2.5 text-[12px] text-[var(--text-tertiary)]">Parsed cleanly with PyMuPDF</p>
+            </div>
+            <div className="ios-card p-5">
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">Uptime</p>
+              <p className="mt-2 text-[32px] font-bold tracking-tight tabular-nums leading-none">{data.kpis.uptime_pct}</p>
+              <p className="mt-2.5 text-[12px] font-semibold text-[var(--success)]">Rolling 30 days</p>
+            </div>
+            <div className="ios-card p-5">
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">Avg TTFT</p>
+              <p className="mt-2 text-[32px] font-bold tracking-tight tabular-nums leading-none">{data.kpis.avg_ttft_s}s</p>
+              <p className="mt-2.5 text-[12px] text-[var(--text-tertiary)]">Time to first token, p50</p>
+            </div>
+          </div>
+
+          {/* Trend Chart + Live Ingestion Queue */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-7 ios-card p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-[16px] font-bold tracking-tight">Daily RAG queries and quiz completions</h2>
+                <div className="flex items-center gap-4 text-[12px] text-[var(--text-secondary)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" /> RAG queries
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#8E75FF]" /> Quiz completions
+                  </span>
+                </div>
+              </div>
+              <DualLineTrendChart data={data.trend} />
+            </div>
+
+            <div className="lg:col-span-5 ios-card p-5 flex flex-col justify-between space-y-4">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[16px] font-bold tracking-tight">Live Ingestion Queue</h2>
+                  <span className={cn(
+                    "rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold",
+                    data.queue.failed === 0 ? "bg-[var(--success-soft)] text-[var(--success)]" : "bg-[var(--warning-soft)] text-[var(--warning)]",
+                  )}>
+                    {data.queue.health}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <p className="text-[26px] font-bold tabular-nums leading-none">{data.queue.active}</p>
+                    <p className="mt-1 text-[11.5px] text-[var(--text-tertiary)]">Active</p>
+                  </div>
+                  <div>
+                    <p className="text-[26px] font-bold text-[var(--success)] tabular-nums leading-none">{data.queue.failed}</p>
+                    <p className="mt-1 text-[11.5px] text-[var(--text-tertiary)]">Failed</p>
+                  </div>
+                  <div>
+                    <p className="text-[26px] font-bold tabular-nums leading-none">{data.queue.indexed_today}</p>
+                    <p className="mt-1 text-[11.5px] text-[var(--text-tertiary)]">Ready</p>
+                  </div>
+                </div>
+
+                <div className="space-y-3 pt-1">
+                  {data.queue.items.map((item) => (
+                    <div key={item.id} className="space-y-1">
+                      <div className="flex items-center justify-between text-[12.5px]">
+                        <span className="truncate font-semibold">{item.original_name}</span>
+                        <span className="tabular-nums text-[var(--text-tertiary)]">{item.progress_pct}%</span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-secondary)]">
+                        <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${item.progress_pct}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <p className="text-[11.5px] text-[var(--text-tertiary)]">Average parse time: 0.4s per page</p>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

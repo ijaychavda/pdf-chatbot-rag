@@ -1,0 +1,22 @@
+# Python / API
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+apps/api/data/
+apps/api/.env
+.env
+
+# Node / Next.js
+node_modules/
+apps/web/.next/
+apps/web/out/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+*.tsbuildinfo
+

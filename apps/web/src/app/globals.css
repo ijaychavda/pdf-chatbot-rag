@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #f2f2f7;
+  --bg-surface: #ffffff;
+  --bg-secondary: #f5f5f7;
+  --bg-elevated: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.76);
+  --bg-glass-strong: rgba(255, 255, 255, 0.88);
+  --separator: rgba(60, 60, 67, 0.13);
+  --border-glass: rgba(255, 255, 255, 0.65);
+  --text-primary: #1c1c1e;
+  --text-secondary: #636366;
+  --text-tertiary: #8e8e93;
+  --accent: #007aff;
+  --accent-hover: #0066d6;
+  --accent-soft: rgba(0, 122, 255, 0.11);
+  --success: #34c759;
+  --success-soft: rgba(52, 199, 89, 0.12);
+  --warning: #ff9500;
+  --warning-soft: rgba(255, 149, 0, 0.13);
+  --danger: #ff3b30;
+  --danger-soft: rgba(255, 59, 48, 0.12);
+  --indigo: #5856d6;
+  --indigo-soft: rgba(88, 86, 214, 0.12);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 20px rgba(0, 0, 0, 0.04);
+  --shadow-float: 0 10px 36px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.dark {
+  --bg-canvas: #000000;
+  --bg-surface: #1c1c1e;
+  --bg-secondary: #2c2c2e;
+  --bg-elevated: #242426;
+  --bg-glass: rgba(28, 28, 30, 0.78);
+  --bg-glass-strong: rgba(28, 28, 30, 0.9);
+  --separator: rgba(84, 84, 88, 0.42);
+  --border-glass: rgba(255, 255, 255, 0.09);
+  --text-primary: #ffffff;
+  --text-secondary: #aeaeb2;
+  --text-tertiary: #76767a;
+  --accent: #0a84ff;
+  --accent-hover: #409cff;
+  --accent-soft: rgba(10, 132, 255, 0.2);
+  --success: #30d158;
+  --success-soft: rgba(48, 209, 88, 0.18);
+  --warning: #ff9f0a;
+  --warning-soft: rgba(255, 159, 10, 0.18);
+  --danger: #ff453a;
+  --danger-soft: rgba(255, 69, 58, 0.18);
+  --indigo: #5e5ce6;
+  --indigo-soft: rgba(94, 92, 230, 0.2);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 14px 40px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Crisp iOS materials */
+.ios-card {
+  background: var(--bg-surface);
+  border: 0.5px solid var(--separator);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.ios-glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 0.5px solid var(--separator);
+}
+
+.ios-glass-strong {
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 0.5px solid var(--separator);
+  box-shadow: var(--shadow-float);
+}
+
+.ios-input {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid transparent;
+  border-radius: 13px;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ios-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.ios-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.ios-btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-radius: 13px;
+  font-weight: 600;
+  transition: transform 120ms ease, background-color 150ms ease, opacity 150ms ease;
+}
+
+.ios-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.ios-btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ios-btn-secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 0.5px solid var(--separator);
+  border-radius: 13px;
+  font-weight: 500;
+  transition: transform 120ms ease, opacity 150ms ease, background-color 150ms ease;
+}
+
+.ios-btn-secondary:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.ios-btn-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft auth ambient background */
+.auth-ambient {
+  background:
+    radial-gradient(65rem 42rem at 15% 10%, rgba(0, 122, 255, 0.14), transparent 60%),
+    radial-gradient(50rem 36rem at 88% 85%, rgba(88, 86, 214, 0.13), transparent 55%),
+    radial-gradient(36rem 28rem at 55% 45%, rgba(52, 199, 89, 0.06), transparent 60%),
+    var(--bg-canvas);
+}
+
+.dark .auth-ambient {
+  background:
+    radial-gradient(65rem 42rem at 15% 10%, rgba(10, 132, 255, 0.2), transparent 60%),
+    radial-gradient(50rem 36rem at 88% 85%, rgba(94, 92, 230, 0.18), transparent 55%),
+    var(--bg-canvas);
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(142, 142, 147, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(142, 142, 147, 0.55);
+}
+
+/* Markdown formatting inside assistant replies */
+.prose-ios {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+.prose-ios p {
+  margin: 0.45rem 0;
+}
+.prose-ios h3,
+.prose-ios h4 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 0.9rem 0 0.4rem;
+}
+.prose-ios h3 {
+  font-size: 16px;
+}
+.prose-ios ul,
+.prose-ios ol {
+  margin: 0.4rem 0 0.6rem;
+  padding-left: 1.25rem;
+}
+.prose-ios ul {
+  list-style: disc;
+}
+.prose-ios ol {
+  list-style: decimal;
+}
+.prose-ios li {
+  margin: 0.28rem 0;
+}
+.prose-ios blockquote {
+  margin: 0.6rem 0;
+  padding: 0.55rem 0.9rem;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 12px 12px 0;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+.prose-ios code {
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 0.88em;
+  background: var(--bg-secondary);
+  padding: 0.12rem 0.4rem;
+  border-radius: 6px;
+}
+.prose-ios table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0.7rem 0;
+  font-size: 13.5px;
+  border: 0.5px solid var(--separator);
+  border-radius: 14px;
+  overflow: hidden;
+  display: block;
+  overflow-x: auto;
+}
+.prose-ios th {
+  background: var(--bg-secondary);
+  text-align: left;
+  font-weight: 600;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 0.5px solid var(--separator);
+  white-space: nowrap;
+}
+.prose-ios td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 0.5px solid var(--separator);
+  vertical-align: top;
+}
+.prose-ios tr:last-child td {
+  border-bottom: none;
+}
+
+/* Safe area bottom padding for mobile iOS bar */
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
